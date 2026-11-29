@@ -29,7 +29,7 @@ class Db {
     final dir = await getDatabasesPath();
     _db = await openDatabase(
       p.join(dir, 'secadora_el_vinedo.db'),
-      version: 1,
+      version: 3,
       onCreate: (d, version) async {
         await d.execute('CREATE TABLE workers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)');
         await d.execute('CREATE TABLE tariffs(id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, name TEXT NOT NULL, price REAL NOT NULL, active INTEGER NOT NULL DEFAULT 1)');
@@ -44,9 +44,37 @@ class Db {
           ['3','Movimiento 3',3.5], ['4','Movimiento 4',4.0],
           ['5','Movimiento 5',5.0], ['6','Movimiento 6',6.0],
           ['7','Movimiento 7',8.0],
+          ['8','Movimiento 8',8.0], ['9','Movimiento 9',9.0],
+          ['10','Movimiento 10',10.0], ['11','Movimiento 11',11.0],
+          ['12','Movimiento 12',12.0],
         ];
         for (final t in initial) {
           await d.insert('tariffs', {'code':t[0], 'name':t[1], 'price':t[2], 'active':1});
+        }
+      },
+      onUpgrade: (d, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          final additions = [
+            ['8','Movimiento 8',8.0], ['9','Movimiento 9',9.0],
+            ['10','Movimiento 10',10.0], ['11','Movimiento 11',11.0],
+            ['12','Movimiento 12',12.0],
+          ];
+          for (final t in additions) {
+            final found = await d.query('tariffs', where: 'code=?', whereArgs: [t[0]]);
+            if (found.isEmpty) {
+              await d.insert('tariffs', {
+                'code': t[0], 'name': t[1], 'price': t[2], 'active': 1
+              });
+            }
+          }
+        }
+        if (oldVersion < 3) {
+          // Apply the rates confirmed for movements 8 through 12.
+          for (final t in [
+            ['8', 8.0], ['9', 9.0], ['10', 10.0], ['11', 11.0], ['12', 12.0],
+          ]) {
+            await d.update('tariffs', {'price': t[1]}, where: 'code=?', whereArgs: [t[0]]);
+          }
         }
       },
     );
