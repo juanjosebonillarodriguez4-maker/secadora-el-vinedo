@@ -22,6 +22,27 @@ jobs:
       - name: Preparar Android
         run: flutter create . --platforms=android
 
+      - name: Instalar Android API 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36"
+
+      - name: Configurar Android API 36
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for name in [
+              "android/app/build.gradle",
+              "android/app/build.gradle.kts"
+          ]:
+              p = Path(name)
+              if p.exists():
+                  s = p.read_text()
+                  s = s.replace("flutter.compileSdkVersion", "36")
+                  p.write_text(s)
+          PY
+
       - name: Instalar dependencias
         run: flutter pub get
 
