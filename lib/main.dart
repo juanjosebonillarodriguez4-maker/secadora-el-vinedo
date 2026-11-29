@@ -255,7 +255,7 @@ class _WorkersTabState extends State<WorkersTab>{
   @override void initState(){super.initState();load();}
   Future<void> load()async{rows=await Db.instance.list('workers',where:'active=1',order:'name');if(mounted)setState((){});}
   Future<void> add()async{if(ctrl.text.trim().isEmpty)return;await Db.instance.addWorker(ctrl.text);ctrl.clear();await load();}
-  Future<void> deactivate(Map<String,Object?> w)async{
+  Future<void> removeWorker(Map<String,Object?> w)async{
     await Db.instance.db.update('workers',{'active':0},where:'id=?',whereArgs:[w['id']]);
     await load();
   }
@@ -263,7 +263,7 @@ class _WorkersTabState extends State<WorkersTab>{
     const Text('Registra una sola vez a todos los integrantes de la cuadrilla. No necesitan cuentas personales.',style:TextStyle(fontSize:15)),
     const SizedBox(height:12),Row(children:[Expanded(child:TextField(controller:ctrl,decoration:const InputDecoration(labelText:'Nombre del trabajador',border:OutlineInputBorder()))),const SizedBox(width:8),FilledButton(onPressed:add,child:const Icon(Icons.add))]),
     const SizedBox(height:10),Expanded(child:rows.isEmpty?const Center(child:Text('Agrega el primer trabajador.')):ListView(children:[
-      for(final w in rows)Card(child:ListTile(leading:const CircleAvatar(child:Icon(Icons.person)),title:Text(w['name'] as String),trailing:IconButton(icon:const Icon(Icons.person_remove_outlined),onPressed:()=>deactivate(w))))
+      for(final w in rows)Card(child:ListTile(leading:const CircleAvatar(child:Icon(Icons.person)),title:Text(w['name'] as String),trailing:IconButton(icon:const Icon(Icons.person_remove_outlined),onPressed:()=>removeWorker(w))))
     ]))
   ]));
 }
